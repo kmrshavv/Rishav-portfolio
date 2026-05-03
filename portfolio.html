@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rishav Kumar — ML Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060608;
+  --bg2: #0c0c10;
+  --surface: #10101a;
+  --surface2: #16161f;
+  --border: #1e1e2e;
+  --border2: #2a2a3e;
+  --accent: #c8f04a;
+  --accent2: #4af0d4;
+  --accent3: #f04a8c;
+  --text: #eeeef5;
+  --muted: #6868a0;
+  --subtle: #3a3a58;
+  --glow: rgba(200,240,74,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ────────────────── */
+.cursor {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s ease;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed;
+  width: 32px; height: 32px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transition: all 0.15s ease;
+  opacity: 0.5;
+}
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { transform: scale(2); opacity: 0.2; }
+
+/* ── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--subtle); border-radius: 2px; }
+
+/* ── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 998; opacity: 0.5;
+}
+
+/* ── CANVAS BACKGROUND ─── */
+#bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.4; }
+
+/* ── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 60px;
+  transition: all 0.4s ease;
+}
+nav.scrolled {
+  padding: 16px 60px;
+  background: rgba(6,6,8,0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 20px;
+  color: var(--text); text-decoration: none;
+  letter-spacing: -1px;
+  display: flex; align-items: center; gap: 4px;
+}
+.nav-logo .dot { color: var(--accent); font-size: 28px; line-height: 0.5; }
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  text-decoration: none; letter-spacing: 0.1em;
+  text-transform: uppercase; transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-cta {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  padding: 10px 24px; background: transparent;
+  color: var(--accent); border: 1px solid var(--accent);
+  cursor: pointer; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.nav-cta::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--accent); transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+.nav-cta:hover { color: #000; }
+.nav-cta:hover::before { transform: translateX(0); }
+.nav-cta span { position: relative; z-index: 1; }
+
+/* ── HERO ─── */
+#hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: flex-end; padding: 0 60px 100px;
+  position: relative; z-index: 1; overflow: hidden;
+}
+
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 16px;
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 32px; opacity: 0; animation: fadeUp 0.8s 0.2s ease forwards;
+}
+.hero-eyebrow-line { width: 48px; height: 1px; background: var(--accent); }
+.availability-dot {
+  width: 6px; height: 6px; background: var(--accent);
+  border-radius: 50%; animation: ping 2s infinite;
+}
+@keyframes ping {
+  0%,100% { box-shadow: 0 0 0 0 rgba(200,240,74,0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(200,240,74,0); }
+}
+
+.hero-name {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(64px, 10.5vw, 156px);
+  font-weight: 800; line-height: 0.88;
+  letter-spacing: -4px; margin-bottom: 40px;
+  opacity: 0; animation: fadeUp 0.9s 0.4s ease forwards;
+}
+.hero-name .outline {
+  -webkit-text-stroke: 1px rgba(238,238,245,0.2);
+  color: transparent;
+}
+.hero-name .filled { color: var(--accent); }
+.hero-name .role-line {
+  display: flex; align-items: baseline; gap: 24px;
+  flex-wrap: wrap;
+}
+.role-badge {
+  font-family: 'Space Mono', monospace; font-size: clamp(12px, 1.2vw, 16px);
+  font-weight: 400; color: var(--muted);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  border: 1px solid var(--border2); padding: 6px 16px;
+  vertical-align: middle; display: inline-block;
+  position: relative; top: -8px;
+}
+
+.hero-bottom {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 60px; align-items: end;
+  opacity: 0; animation: fadeUp 1s 0.6s ease forwards;
+}
+.hero-desc {
+  max-width: 520px; font-size: 16px; color: var(--muted); line-height: 1.8;
+  border-left: 2px solid var(--border2); padding-left: 24px;
+}
+.hero-desc em { color: var(--text); font-style: normal; font-weight: 400; }
+
+.hero-metrics {
+  display: flex; flex-direction: column; gap: 20px; align-items: flex-end;
+}
+.metric {
+  text-align: right;
+  padding: 16px 20px; border: 1px solid var(--border);
+  background: rgba(16,16,26,0.6); backdrop-filter: blur(10px);
+  min-width: 120px;
+}
+.metric-num {
+  font-family: 'Syne', sans-serif; font-size: 40px;
+  font-weight: 800; color: var(--text); line-height: 1;
+  letter-spacing: -2px;
+}
+.metric-num span { color: var(--accent); }
+.metric-label {
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.hero-scroll {
+  position: absolute; bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  opacity: 0; animation: fadeIn 1s 1.2s ease forwards;
+}
+.hero-scroll-text {
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  color: var(--subtle); letter-spacing: 0.2em; text-transform: uppercase;
+  writing-mode: horizontal-tb;
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(var(--accent), transparent);
+  animation: scrollPulse 2s infinite;
+}
+@keyframes scrollPulse {
+  0% { opacity: 1; transform: scaleY(1) translateY(0); }
+  100% { opacity: 0; transform: scaleY(0.5) translateY(20px); }
+}
+
+/* ── SECTION BASE ─── */
+section { padding: 120px 60px; position: relative; z-index: 1; }
+.section-label {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--accent); letter-spacing: 0.25em; text-transform: uppercase;
+  margin-bottom: 56px; display: flex; align-items: center; gap: 20px;
+}
+.section-label::before { content: attr(data-num); color: var(--subtle); }
+.section-label::after {
+  content: ''; flex: 1; max-width: 80px; height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 4.5vw, 64px);
+  font-weight: 800; letter-spacing: -2px; line-height: 1;
+  margin-bottom: 72px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── ABOUT ─── */
+#about { background: var(--surface); border-top: 1px solid var(--border); }
+.about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: start; }
+
+.about-bio p {
+  font-size: 16px; color: #8888b0; line-height: 1.9;
+  margin-bottom: 20px;
+}
+.about-bio p strong { color: var(--text); font-weight: 500; }
+.about-bio p a { color: var(--accent); text-decoration: none; }
+
+.contact-stack { margin-top: 48px; display: flex; flex-direction: column; gap: 0; }
+.contact-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+  text-decoration: none; color: var(--muted);
+  font-family: 'Space Mono', monospace; font-size: 12px;
+  letter-spacing: 0.06em; transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.contact-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0; background: rgba(200,240,74,0.05);
+  transition: width 0.3s ease;
+}
+.contact-item:hover { color: var(--accent); padding-left: 16px; }
+.contact-item:hover::before { width: 100%; }
+.contact-item-arrow { transition: transform 0.3s; }
+.contact-item:hover .contact-item-arrow { transform: translate(4px, -4px); }
+
+.skills-panel {}
+.skills-header {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--subtle); letter-spacing: 0.15em; text-transform: uppercase;
+  margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.skill-category { margin-bottom: 6px; }
+.skill-cat-row {
+  display: grid; grid-template-columns: 100px 1fr;
+  gap: 20px; padding: 13px 16px;
+  border: 1px solid transparent; transition: all 0.25s;
+  position: relative;
+}
+.skill-cat-row:hover { border-color: var(--border2); background: var(--surface2); }
+.skill-cat-row::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px; background: var(--accent);
+  transform: scaleY(0); transition: transform 0.3s;
+}
+.skill-cat-row:hover::before { transform: scaleY(1); }
+.skill-cat-label {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase;
+  padding-top: 2px;
+}
+.skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill-tag {
+  font-size: 12px; color: #7878a8;
+  border: 1px solid var(--border2); padding: 2px 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; letter-spacing: 0.04em;
+}
+
+/* ── EXPERIENCE ─── */
+#experience { border-top: 1px solid var(--border); }
+.timeline { position: relative; }
+.timeline::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 1px; background: linear-gradient(var(--border2), transparent);
+}
+.timeline-item {
+  display: grid; grid-template-columns: 220px 1fr;
+  gap: 60px; padding: 48px 0 48px 40px;
+  border-bottom: 1px solid var(--border);
+  position: relative; transition: all 0.3s;
+}
+.timeline-item::before {
+  content: ''; position: absolute;
+  left: -4px; top: 60px;
+  width: 9px; height: 9px;
+  background: var(--border2); border-radius: 50%;
+  border: 1px solid var(--border2);
+  transition: all 0.3s;
+}
+.timeline-item:hover::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(200,240,74,0.4);
+}
+.timeline-item:hover .exp-title { color: var(--accent); }
+
+.exp-meta-col {}
+.exp-period {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--muted); letter-spacing: 0.08em; margin-bottom: 10px;
+}
+.exp-company-name {
+  font-size: 14px; color: var(--text); font-weight: 500; margin-bottom: 4px;
+}
+.exp-location {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--subtle); letter-spacing: 0.05em;
+}
+.exp-type {
+  display: inline-block; margin-top: 12px;
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  color: var(--accent2); letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid rgba(74,240,212,0.3); padding: 3px 10px;
+}
+
+.exp-content-col {}
+.exp-title {
+  font-family: 'Syne', sans-serif; font-size: 24px;
+  font-weight: 700; color: var(--text); margin-bottom: 20px;
+  letter-spacing: -0.5px; transition: color 0.3s;
+}
+.exp-points { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.exp-points li {
+  font-size: 14px; color: #7878a8; line-height: 1.7;
+  padding-left: 20px; position: relative;
+}
+.exp-points li::before {
+  content: ''; position: absolute; left: 0; top: 10px;
+  width: 6px; height: 1px; background: var(--accent);
+}
+
+/* ── PROJECTS ─── */
+#projects { background: var(--surface); border-top: 1px solid var(--border); }
+.projects-showcase { display: flex; flex-direction: column; gap: 2px; }
+
+.project-block {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  overflow: hidden; transition: all 0.4s ease;
+  text-decoration: none; color: inherit;
+  position: relative;
+}
+.project-block:hover { border-color: var(--border2); }
+.project-block:hover .proj-visual { opacity: 0.8; }
+.project-block:hover .proj-title { color: var(--accent); }
+.project-block:hover .proj-arrow { transform: translate(6px, -6px); color: var(--accent); }
+
+.proj-info { padding: 60px; display: flex; flex-direction: column; justify-content: space-between; }
+.proj-top {}
+.proj-index {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--subtle); letter-spacing: 0.1em;
+  margin-bottom: 20px; display: flex; align-items: center; gap: 12px;
+}
+.proj-index::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.proj-title {
+  font-family: 'Syne', sans-serif; font-size: clamp(24px, 2.5vw, 36px);
+  font-weight: 800; color: var(--text); margin-bottom: 16px;
+  letter-spacing: -1px; line-height: 1.1; transition: color 0.3s;
+}
+.proj-desc { font-size: 14px; color: #7878a8; line-height: 1.8; margin-bottom: 28px; }
+.proj-stack { display: flex; flex-wrap: wrap; gap: 6px; }
+.stack-item {
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  padding: 4px 12px; border: 1px solid var(--border2);
+  color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
+  transition: all 0.2s;
+}
+.project-block:hover .stack-item { border-color: rgba(200,240,74,0.3); color: var(--accent); }
+
+.proj-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 40px; }
+.proj-arrow {
+  font-size: 22px; color: var(--subtle); transition: all 0.3s;
+  font-family: 'Space Mono', monospace;
+}
+.proj-live {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--accent2); letter-spacing: 0.08em;
+  display: flex; align-items: center; gap: 6px;
+}
+.proj-live::before {
+  content: ''; width: 5px; height: 5px; background: var(--accent2);
+  border-radius: 50%; animation: ping2 2s infinite;
+}
+@keyframes ping2 {
+  0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+
+.proj-visual {
+  background: var(--bg2); display: flex; align-items: center;
+  justify-content: center; overflow: hidden; transition: opacity 0.4s;
+  min-height: 320px; position: relative;
+}
+.proj-visual-inner { width: 100%; height: 100%; padding: 40px; display: flex; align-items: center; justify-content: center; }
+
+/* Project visual art */
+.mirabel-art { position: relative; width: 260px; height: 260px; }
+.mirabel-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(200,240,74,0.15);
+  animation: spinRing linear infinite;
+}
+.mirabel-ring:nth-child(1) { inset: 0; animation-duration: 20s; }
+.mirabel-ring:nth-child(2) { inset: 20px; animation-duration: 15s; animation-direction: reverse; border-color: rgba(74,240,212,0.15); }
+.mirabel-ring:nth-child(3) { inset: 40px; animation-duration: 25s; }
+.mirabel-core {
+  position: absolute; inset: 80px;
+  background: radial-gradient(circle, rgba(200,240,74,0.2), transparent);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.mirabel-core-text {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 800;
+  color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase;
+}
+.mirabel-nodes {
+  position: absolute; inset: 0;
+}
+.m-node {
+  position: absolute; width: 5px; height: 5px;
+  background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent);
+}
+.m-line {
+  position: absolute; top: 50%; left: 50%;
+  height: 1px; background: linear-gradient(90deg, rgba(200,240,74,0.4), transparent);
+  transform-origin: left center;
+}
+@keyframes spinRing { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+.fake-art { display: flex; flex-direction: column; gap: 8px; width: 260px; }
+.fake-review-bar {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border: 1px solid var(--border2); background: var(--surface);
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  transition: all 0.3s;
+}
+.fake-review-bar.real { border-color: rgba(74,240,212,0.3); }
+.fake-review-bar.fake { border-color: rgba(240,74,140,0.3); }
+.fake-badge {
+  padding: 2px 8px; font-size: 8px; letter-spacing: 0.1em;
+  font-weight: 700; flex-shrink: 0;
+}
+.fake-badge.real { background: rgba(74,240,212,0.15); color: var(--accent2); }
+.fake-badge.fake { background: rgba(240,74,140,0.15); color: var(--accent3); }
+.fake-bar-fill { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.fake-bar-inner { height: 100%; border-radius: 2px; animation: fillBar 3s ease-in-out infinite; }
+@keyframes fillBar { 0%,100% { width: 0%; } 50% { width: 100%; } }
+.fake-bar-inner.real { background: var(--accent2); animation-delay: 0.5s; }
+.fake-bar-inner.fake { background: var(--accent3); animation-delay: 1s; }
+
+/* ── EDUCATION ─── */
+#education { border-top: 1px solid var(--border); }
+.edu-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.edu-card {
+  border: 1px solid var(--border); background: var(--surface2);
+  padding: 48px; position: relative; overflow: hidden;
+  transition: all 0.3s;
+}
+.edu-card::before {
+  content: attr(data-year);
+  position: absolute; right: -20px; top: -30px;
+  font-family: 'Syne', sans-serif; font-size: 120px; font-weight: 800;
+  color: rgba(255,255,255,0.02); line-height: 1; letter-spacing: -4px;
+  pointer-events: none;
+}
+.edu-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+.edu-card:hover .edu-accent-bar { transform: scaleX(1); }
+.edu-accent-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
+}
+.edu-period {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  color: var(--accent); letter-spacing: 0.1em; margin-bottom: 20px;
+}
+.edu-degree {
+  font-family: 'Syne', sans-serif; font-size: 20px;
+  font-weight: 700; color: var(--text); margin-bottom: 10px;
+  letter-spacing: -0.5px;
+}
+.edu-institution { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.edu-courses {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.edu-course {
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  padding: 3px 10px; border: 1px solid var(--border2);
+  color: var(--subtle); letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+/* ── CERTS ─── */
+#certs { background: var(--surface); border-top: 1px solid var(--border); padding: 80px 60px; }
+.certs-marquee-wrap { overflow: hidden; position: relative; }
+.certs-marquee-wrap::before, .certs-marquee-wrap::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2;
+}
+.certs-marquee-wrap::before { left: 0; background: linear-gradient(90deg, var(--surface), transparent); }
+.certs-marquee-wrap::after { right: 0; background: linear-gradient(-90deg, var(--surface), transparent); }
+.certs-marquee {
+  display: flex; gap: 16px; width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+}
+@keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cert-chip {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  padding: 12px 24px; border: 1px solid var(--border2);
+  color: var(--muted); white-space: nowrap; letter-spacing: 0.08em;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.cert-chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,240,74,0.04); }
+
+/* ── FOOTER ─── */
+footer {
+  border-top: 1px solid var(--border); padding: 48px 60px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  align-items: center; position: relative; z-index: 1;
+}
+.footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -1px; }
+.footer-logo span { color: var(--accent); }
+.footer-center { text-align: center; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--subtle); letter-spacing: 0.1em; }
+.footer-right { text-align: right; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--subtle); letter-spacing: 0.08em; }
+.footer-right a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-right a:hover { color: var(--accent); }
+
+/* ── CHATBOT ─── */
+.chat-trigger {
+  position: fixed; bottom: 36px; right: 36px; z-index: 600;
+  width: 64px; height: 64px; background: var(--accent);
+  border: none; cursor: none; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 40px rgba(200,240,74,0.35);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chat-trigger:hover { transform: scale(1.1); }
+.chat-trigger.is-open { background: var(--surface2); border: 1px solid var(--border2); box-shadow: none; }
+.trigger-icon { font-size: 22px; color: #000; transition: all 0.3s; }
+.chat-trigger.is-open .trigger-icon { color: var(--text); transform: rotate(45deg); }
+
+/* Chat notification badge */
+.chat-badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 18px; height: 18px; background: var(--accent3);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace; font-size: 9px; color: #fff;
+  animation: pulse2 2s infinite;
+}
+@keyframes pulse2 { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+.chat-window {
+  position: fixed; bottom: 116px; right: 36px; z-index: 600;
+  width: 420px; max-height: 680px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  display: flex; flex-direction: column;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(200,240,74,0.05);
+  transform: translateY(24px) scale(0.94); opacity: 0;
+  pointer-events: none; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chat-window.is-open { transform: translateY(0) scale(1); opacity: 1; pointer-events: all; }
+
+.chat-win-header {
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--surface2), var(--bg2));
+}
+.chat-avatar-ring {
+  width: 42px; height: 42px; border: 1px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; flex-shrink: 0;
+}
+.chat-avatar-ring::after {
+  content: ''; position: absolute; inset: 3px;
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+}
+.chat-avatar-initials {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 13px; color: #000; position: relative; z-index: 1;
+}
+.chat-header-text { flex: 1; }
+.chat-win-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--text); }
+.chat-win-status {
+  font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent);
+  letter-spacing: 0.06em; display: flex; align-items: center; gap: 6px; margin-top: 2px;
+}
+.status-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: ping 2s infinite; }
+.chat-model-tag {
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  padding: 3px 8px; border: 1px solid var(--border2); color: var(--subtle);
+  letter-spacing: 0.06em; flex-shrink: 0;
+}
+
+.chat-body {
+  flex: 1; overflow-y: auto; padding: 24px;
+  display: flex; flex-direction: column; gap: 18px; min-height: 0;
+}
+.chat-body::-webkit-scrollbar { width: 2px; }
+.chat-body::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.msg-row { display: flex; flex-direction: column; max-width: 88%; animation: msgAnim 0.35s ease; }
+.msg-row.user { align-self: flex-end; align-items: flex-end; }
+.msg-row.bot { align-self: flex-start; }
+
+@keyframes msgAnim {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.msg-bubble {
+  padding: 13px 17px; font-size: 13.5px; line-height: 1.65;
+  border: 1px solid transparent;
+}
+.msg-row.user .msg-bubble { background: var(--accent); color: #000; font-weight: 400; }
+.msg-row.bot .msg-bubble { background: var(--surface2); color: #aaaacc; border-color: var(--border); }
+.msg-bubble strong { color: var(--text); font-weight: 500; }
+.msg-bubble code {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  background: rgba(200,240,74,0.1); color: var(--accent);
+  padding: 1px 5px; border-radius: 2px;
+}
+
+.msg-meta {
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  color: var(--subtle); margin-top: 5px; letter-spacing: 0.04em;
+}
+
+.typing-row { align-self: flex-start; animation: msgAnim 0.3s ease; }
+.typing-dots {
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 16px 20px; display: flex; gap: 5px; align-items: center;
+}
+.dot { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: dotBounce 1.3s infinite; }
+.dot:nth-child(2) { animation-delay: 0.18s; }
+.dot:nth-child(3) { animation-delay: 0.36s; }
+@keyframes dotBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+
+.chat-chips { padding: 0 24px 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  padding: 6px 14px; border: 1px solid var(--border2);
+  color: var(--muted); background: none; cursor: none;
+  letter-spacing: 0.05em; transition: all 0.2s; text-align: left;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,240,74,0.04); }
+
+.chat-win-input {
+  padding: 16px 20px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; flex-shrink: 0;
+  background: var(--bg2);
+}
+.chat-textarea {
+  flex: 1; background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; padding: 10px 14px; outline: none;
+  transition: border-color 0.2s; resize: none; height: 42px;
+  line-height: 1.5; cursor: none;
+}
+.chat-textarea:focus { border-color: var(--accent); }
+.chat-textarea::placeholder { color: var(--subtle); }
+.chat-send-btn {
+  width: 42px; height: 42px; background: var(--accent); border: none;
+  cursor: none; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0; transition: all 0.2s; color: #000;
+  font-family: 'Space Mono', monospace;
+}
+.chat-send-btn:hover { background: var(--accent2); }
+.chat-send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ── FADE-UP ANIM ─── */
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+.reveal:nth-child(2) { transition-delay: 0.1s; }
+.reveal:nth-child(3) { transition-delay: 0.2s; }
+.reveal:nth-child(4) { transition-delay: 0.3s; }
+
+/* ── HIGHLIGHTED TEXT ─── */
+.hi { color: var(--accent); }
+.hi2 { color: var(--accent2); }
+
+/* ── MOBILE ─── */
+@media (max-width: 768px) {
+  nav, nav.scrolled { padding: 16px 24px; }
+  .nav-links { display: none; }
+  #hero { padding: 0 24px 80px; }
+  section { padding: 80px 24px; }
+  .about-layout, .edu-layout { grid-template-columns: 1fr; gap: 48px; }
+  .project-block { grid-template-columns: 1fr; }
+  .proj-visual { display: none; }
+  .hero-bottom { grid-template-columns: 1fr; gap: 32px; }
+  .hero-metrics { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+  .timeline-item { grid-template-columns: 1fr; gap: 16px; padding-left: 28px; }
+  .chat-window { width: calc(100vw - 24px); right: 12px; bottom: 100px; }
+  footer { grid-template-columns: 1fr; gap: 16px; padding: 32px 24px; text-align: center; }
+  .footer-right { text-align: center; }
+  .hero-name { letter-spacing: -2px; }
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+  .chip, .chat-trigger, .chat-textarea, .chat-send-btn { cursor: pointer; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Background canvas -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">RK<span class="dot">.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+  <button class="nav-cta" onclick="toggleChat()"><span>Ask AI ↗</span></button>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-eyebrow">
+    <span class="availability-dot"></span>
+    <span class="hero-eyebrow-line"></span>
+    Available for full-time roles · New Delhi, India
+  </div>
+  <h1 class="hero-name">
+    <span class="outline">Rishav</span><br>
+    <span class="filled">Kumar</span>
+    <div class="role-line">
+      <span class="role-badge">ML Engineer</span>
+    </div>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      Building <em>intelligent systems</em> that work in production — from multi-LLM orchestration to NLP pipelines. Bridging a robotics &amp; hardware background with modern AI to ship things that actually matter.
+    </p>
+    <div class="hero-metrics">
+      <div class="metric">
+        <div class="metric-num">5<span>+</span></div>
+        <div class="metric-label">LLMs Integrated</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num">2</div>
+        <div class="metric-label">Live Projects</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num">3K<span>+</span></div>
+        <div class="metric-label">Lines of Code</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span class="hero-scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="section-label" data-num="01">About</div>
+  <div class="about-layout">
+    <div class="about-bio reveal">
+      <p>I'm a <strong>Machine Learning Engineer</strong> graduating July 2025 from Guru Gobind Singh Indraprastha University with a B.Tech in Automation &amp; Robotics. I combine a deep mechanical &amp; embedded systems foundation with modern AI expertise.</p>
+      <p>At <strong>Mobirizer Services</strong>, I own the full ML lifecycle — from raw data to deployed REST APIs — and work cross-functionally with product and engineering teams to ship models that actually improve business outcomes.</p>
+      <p>I'm the kind of engineer who builds ambitious things on weekends. <a href="https://github.com/kmrshavv" target="_blank"><strong>Mirabel AI</strong></a> — my flagship project — is a full-stack AI with persistent memory, emotional intelligence, and intelligent routing across 5 local LLMs, written in 3,000+ lines of production code.</p>
+      <div class="contact-stack">
+        <a href="mailto:kmrshav@gmail.com" class="contact-item">
+          <span>kmrshav@gmail.com</span><span class="contact-item-arrow">↗</span>
+        </a>
+        <a href="https://linkedin.com/in/kmrshav" target="_blank" class="contact-item">
+          <span>linkedin.com/in/kmrshav</span><span class="contact-item-arrow">↗</span>
+        </a>
+        <a href="https://github.com/kmrshavv" target="_blank" class="contact-item">
+          <span>github.com/kmrshavv</span><span class="contact-item-arrow">↗</span>
+        </a>
+        <a href="tel:+916201529834" class="contact-item">
+          <span>+91 62015 29834</span><span class="contact-item-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+    <div class="skills-panel reveal">
+      <div class="skills-header">// Technical Stack</div>
+      <div class="skill-cat-row"><div class="skill-cat-label">Languages</div><div class="skill-tags"><span class="skill-tag">Python</span><span class="skill-tag">JavaScript</span><span class="skill-tag">C++</span><span class="skill-tag">SQL</span></div></div>
+      <div class="skill-cat-row"><div class="skill-cat-label">ML / AI</div><div class="skill-tags"><span class="skill-tag">Scikit-learn</span><span class="skill-tag">TensorFlow</span><span class="skill-tag">PyTorch</span><span class="skill-tag">NLP</span><span class="skill-tag">Hugging Face</span><span class="skill-tag">Ollama</span><span class="skill-tag">LLMs</span></div></div>
+      <div class="skill-cat-row"><div class="skill-cat-label">Data</div><div class="skill-tags"><span class="skill-tag">Pandas</span><span class="skill-tag">NumPy</span><span class="skill-tag">Matplotlib</span><span class="skill-tag">Feature Eng.</span><span class="skill-tag">EDA</span></div></div>
+      <div class="skill-cat-row"><div class="skill-cat-label">Backend</div><div class="skill-tags"><span class="skill-tag">FastAPI</span><span class="skill-tag">REST APIs</span><span class="skill-tag">SQLite</span><span class="skill-tag">SQLAlchemy</span><span class="skill-tag">Google Drive API</span></div></div>
+      <div class="skill-cat-row"><div class="skill-cat-label">Frontend</div><div class="skill-tags"><span class="skill-tag">React.js</span><span class="skill-tag">Tailwind CSS</span><span class="skill-tag">Vite</span><span class="skill-tag">Streamlit</span></div></div>
+      <div class="skill-cat-row"><div class="skill-cat-label">DevOps</div><div class="skill-tags"><span class="skill-tag">Git</span><span class="skill-tag">GitHub</span><span class="skill-tag">Vercel</span><span class="skill-tag">Cloudflare</span><span class="skill-tag">Colab</span></div></div>
+      <div class="skill-cat-row"><div class="skill-cat-label">Hardware</div><div class="skill-tags"><span class="skill-tag">ROS</span><span class="skill-tag">Flutter</span><span class="skill-tag">PCB Design</span><span class="skill-tag">CAD</span><span class="skill-tag">Embedded</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERIENCE ── -->
+<section id="experience">
+  <div class="section-label" data-num="02">Experience</div>
+  <div class="timeline">
+
+    <div class="timeline-item reveal">
+      <div class="exp-meta-col">
+        <div class="exp-period">Jan 2025 – Jul 2025</div>
+        <div class="exp-company-name">Mobirizer Services</div>
+        <div class="exp-location">Delhi, India</div>
+        <div class="exp-type">Full-time</div>
+      </div>
+      <div class="exp-content-col">
+        <div class="exp-title">Machine Learning Engineer</div>
+        <ul class="exp-points">
+          <li>Designed and deployed production ML models addressing core business challenges, improving prediction accuracy across product workflows.</li>
+          <li>Executed the complete ML lifecycle: data collection, feature engineering, model training, hyperparameter optimization, and evaluation.</li>
+          <li>Integrated trained models into production systems via REST APIs with seamless cross-functional collaboration.</li>
+          <li>Monitored post-deployment model performance and implemented iterative improvements using real production data.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="exp-meta-col">
+        <div class="exp-period">Jul 2024 – Aug 2024</div>
+        <div class="exp-company-name">CDAC, Noida</div>
+        <div class="exp-location">Noida, UP</div>
+        <div class="exp-type">Internship</div>
+      </div>
+      <div class="exp-content-col">
+        <div class="exp-title">PCB &amp; CAD Design Trainee</div>
+        <ul class="exp-points">
+          <li>Designed and validated multiple PCB layouts ensuring signal integrity and functionality for embedded hardware systems.</li>
+          <li>Created precision 3D CAD models demonstrating proficiency in engineering design and simulation tools.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="exp-meta-col">
+        <div class="exp-period">Aug 2023 – Sep 2023</div>
+        <div class="exp-company-name">Internshala</div>
+        <div class="exp-location">Remote</div>
+        <div class="exp-type">Training</div>
+      </div>
+      <div class="exp-content-col">
+        <div class="exp-title">Machine Learning Training</div>
+        <ul class="exp-points">
+          <li>Completed structured ML curriculum covering supervised &amp; unsupervised learning, classification, regression, clustering, and model evaluation frameworks.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="exp-meta-col">
+        <div class="exp-period">Jul 2021 – Sep 2021</div>
+        <div class="exp-company-name">Indian Railways</div>
+        <div class="exp-location">Samastipur, Bihar</div>
+        <div class="exp-type">Trainee</div>
+      </div>
+      <div class="exp-content-col">
+        <div class="exp-title">Summer Trainee</div>
+        <ul class="exp-points">
+          <li>Contributed to operational efficiency initiatives at one of the world's largest rail networks, gaining large-scale industrial engineering exposure.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── PROJECTS ── -->
+<section id="projects">
+  <div class="section-label" data-num="03">Projects</div>
+  <div class="projects-showcase">
+
+    <a href="https://github.com/kmrshavv" target="_blank" class="project-block reveal">
+      <div class="proj-info">
+        <div class="proj-top">
+          <div class="proj-index">Project 01</div>
+          <div class="proj-title">Mirabel AI</div>
+          <p class="proj-desc">Full-stack conversational AI system with persistent long-term memory across sessions, emotional intelligence layer, and intelligent task-based routing across 5 local LLMs — Llama 3.2, Mistral 7B, Qwen Coder 14B, Granite 8B. Features voice input, real-time web search, PDF document analysis, and an async FastAPI backend. 3,000+ lines of production code deployed via Cloudflare Tunnel &amp; Vercel.</p>
+          <div class="proj-stack">
+            <span class="stack-item">Python</span><span class="stack-item">FastAPI</span><span class="stack-item">React</span><span class="stack-item">Ollama</span><span class="stack-item">SQLite</span><span class="stack-item">Tailwind</span><span class="stack-item">Google Drive API</span><span class="stack-item">Cloudflare</span>
+          </div>
+        </div>
+        <div class="proj-bottom">
+          <div class="proj-live">Live on GitHub</div>
+          <span class="proj-arrow">↗</span>
+        </div>
+      </div>
+      <div class="proj-visual">
+        <div class="proj-visual-inner">
+          <div class="mirabel-art">
+            <div class="mirabel-ring"></div>
+            <div class="mirabel-ring"></div>
+            <div class="mirabel-ring"></div>
+            <div class="mirabel-core"><span class="mirabel-core-text">AI</span></div>
+            <div class="mirabel-nodes" id="mirabelNodes"></div>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://fakereviewdetectorbykmrshavv.streamlit.app/" target="_blank" class="project-block reveal">
+      <div class="proj-visual">
+        <div class="proj-visual-inner">
+          <div class="fake-art">
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--subtle);margin-bottom:12px;letter-spacing:0.1em;">CLASSIFICATION OUTPUT</div>
+            <div class="fake-review-bar real"><span class="fake-badge real">REAL</span><div class="fake-bar-fill"><div class="fake-bar-inner real" style="width:82%"></div></div><span style="font-size:9px;color:var(--accent2)">82%</span></div>
+            <div class="fake-review-bar fake"><span class="fake-badge fake">FAKE</span><div class="fake-bar-fill"><div class="fake-bar-inner fake" style="width:94%"></div></div><span style="font-size:9px;color:var(--accent3)">94%</span></div>
+            <div class="fake-review-bar real"><span class="fake-badge real">REAL</span><div class="fake-bar-fill"><div class="fake-bar-inner real" style="width:67%"></div></div><span style="font-size:9px;color:var(--accent2)">67%</span></div>
+            <div class="fake-review-bar fake"><span class="fake-badge fake">FAKE</span><div class="fake-bar-fill"><div class="fake-bar-inner fake" style="width:89%"></div></div><span style="font-size:9px;color:var(--accent3)">89%</span></div>
+            <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--subtle);margin-top:16px;letter-spacing:0.08em;">TF-IDF · Random Forest · SVM</div>
+          </div>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-top">
+          <div class="proj-index">Project 02</div>
+          <div class="proj-title">Fake Review Detector</div>
+          <p class="proj-desc">NLP-powered binary classifier that identifies fake and spam product reviews through deep linguistic pattern analysis. Implements TF-IDF vectorization with ensemble classifiers (Random Forest + SVM) for robust detection. Deployed live on Streamlit Cloud for real-time inference.</p>
+          <div class="proj-stack">
+            <span class="stack-item">Python</span><span class="stack-item">Scikit-learn</span><span class="stack-item">NLP</span><span class="stack-item">TF-IDF</span><span class="stack-item">Streamlit</span><span class="stack-item">Ensemble</span>
+          </div>
+        </div>
+        <div class="proj-bottom">
+          <div class="proj-live">Live on Streamlit</div>
+          <span class="proj-arrow">↗</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ── EDUCATION ── -->
+<section id="education">
+  <div class="section-label" data-num="04">Education</div>
+  <div class="edu-layout">
+    <div class="edu-card reveal" data-year="2025">
+      <div class="edu-accent-bar"></div>
+      <div class="edu-period">Oct 2022 – Jul 2025</div>
+      <div class="edu-degree">B.Tech — Automation &amp; Robotics</div>
+      <div class="edu-institution">Guru Gobind Singh Indraprastha University · New Delhi</div>
+      <div class="edu-courses">
+        <span class="edu-course">Machine Learning</span>
+        <span class="edu-course">Robotics</span>
+        <span class="edu-course">Control Systems</span>
+        <span class="edu-course">Embedded Systems</span>
+        <span class="edu-course">DSA</span>
+      </div>
+    </div>
+    <div class="edu-card reveal" data-year="2022">
+      <div class="edu-accent-bar"></div>
+      <div class="edu-period">2019 – 2022</div>
+      <div class="edu-degree">Diploma — Mechanical Engineering</div>
+      <div class="edu-institution">Rani Jhansi Laxmi Bai Government Polytechnic</div>
+      <div class="edu-courses">
+        <span class="edu-course">Engineering Design</span>
+        <span class="edu-course">Applied Physics</span>
+        <span class="edu-course">Thermodynamics</span>
+        <span class="edu-course">CAD</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CERTS ── -->
+<section id="certs">
+  <div class="section-label" data-num="05">Certifications</div>
+  <div class="certs-marquee-wrap">
+    <div class="certs-marquee">
+      <div class="cert-chip">Artificial Intelligence</div>
+      <div class="cert-chip">Machine Learning</div>
+      <div class="cert-chip">Python Programming</div>
+      <div class="cert-chip">DSA in C++</div>
+      <div class="cert-chip">Cyber Security</div>
+      <div class="cert-chip">Deep Learning</div>
+      <div class="cert-chip">NLP Fundamentals</div>
+      <div class="cert-chip">Data Science</div>
+      <!-- Duplicate for seamless loop -->
+      <div class="cert-chip">Artificial Intelligence</div>
+      <div class="cert-chip">Machine Learning</div>
+      <div class="cert-chip">Python Programming</div>
+      <div class="cert-chip">DSA in C++</div>
+      <div class="cert-chip">Cyber Security</div>
+      <div class="cert-chip">Deep Learning</div>
+      <div class="cert-chip">NLP Fundamentals</div>
+      <div class="cert-chip">Data Science</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">RK<span>.</span></div>
+  <div class="footer-center">© 2025 Rishav Kumar · ML Engineer</div>
+  <div class="footer-right">
+    <a href="mailto:kmrshav@gmail.com">kmrshav@gmail.com</a><br>
+    New Delhi, India
+  </div>
+</footer>
+
+<!-- ── CHATBOT ── -->
+<button class="chat-trigger" id="chatTrigger" onclick="toggleChat()" title="Ask AI about Rishav">
+  <span class="trigger-icon">✦</span>
+  <div class="chat-badge" id="chatBadge">1</div>
+</button>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-win-header">
+    <div class="chat-avatar-ring">
+      <span class="chat-avatar-initials">RK</span>
+    </div>
+    <div class="chat-header-text">
+      <div class="chat-win-name">Rishav's AI Assistant</div>
+      <div class="chat-win-status"><span class="status-dot"></span>Online · No API needed</div>
+    </div>
+    <div class="chat-model-tag">local AI</div>
+  </div>
+
+  <div class="chat-body" id="chatBody">
+    <div class="msg-row bot">
+      <div class="msg-bubble">Hi! 👋 I'm Rishav's AI assistant. I know everything about his skills, projects, experience, and background. What would you like to know?</div>
+      <div class="msg-meta">Just now</div>
+    </div>
+  </div>
+
+  <div class="chat-chips" id="chatChips">
+    <button class="chip" onclick="chip(this)">What's his ML stack?</button>
+    <button class="chip" onclick="chip(this)">Tell me about Mirabel AI</button>
+    <button class="chip" onclick="chip(this)">Is he open to work?</button>
+    <button class="chip" onclick="chip(this)">His education background</button>
+    <button class="chip" onclick="chip(this)">Contact him</button>
+  </div>
+
+  <div class="chat-win-input">
+    <textarea class="chat-textarea" id="chatInput" placeholder="Ask anything about Rishav..." rows="1" onkeydown="handleEnter(event)"></textarea>
+    <button class="chat-send-btn" id="sendBtn" onclick="sendMsg()">→</button>
+  </div>
+</div>
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cursor');
+const curRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx - 4 + 'px'; cur.style.top = my - 4 + 'px'; });
+function animCursor() {
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  curRing.style.left = rx - 16 + 'px'; curRing.style.top = ry - 16 + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+/* ── BACKGROUND CANVAS ── */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, dots = [];
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+for (let i = 0; i < 60; i++) {
+  dots.push({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 1.5 + 0.5,
+    opacity: Math.random() * 0.4 + 0.1
+  });
+}
+
+function drawCanvas() {
+  ctx.clearRect(0, 0, W, H);
+  dots.forEach(d => {
+    d.x += d.vx; d.y += d.vy;
+    if (d.x < 0 || d.x > W) d.vx *= -1;
+    if (d.y < 0 || d.y > H) d.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,240,74,${d.opacity})`;
+    ctx.fill();
+  });
+  for (let i = 0; i < dots.length; i++) {
+    for (let j = i + 1; j < dots.length; j++) {
+      const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(dots[i].x, dots[i].y);
+        ctx.lineTo(dots[j].x, dots[j].y);
+        ctx.strokeStyle = `rgba(200,240,74,${0.06 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawCanvas);
+}
+drawCanvas();
+
+/* ── MIRABEL NODES ── */
+const nodesEl = document.getElementById('mirabelNodes');
+if (nodesEl) {
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2;
+    const r = 100;
+    const x = 130 + r * Math.cos(angle);
+    const y = 130 + r * Math.sin(angle);
+    const node = document.createElement('div');
+    node.className = 'm-node';
+    node.style.left = x - 2.5 + 'px';
+    node.style.top = y - 2.5 + 'px';
+    nodesEl.appendChild(node);
+    const line = document.createElement('div');
+    line.className = 'm-line';
+    const lineAngle = angle * (180 / Math.PI);
+    const len = r;
+    line.style.width = len + 'px';
+    line.style.transform = `rotate(${lineAngle}deg)`;
+    nodesEl.appendChild(line);
+  }
+}
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 60);
+});
+
+/* ── REVEAL ON SCROLL ── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+/* ══════════════════════════════════════════════
+   RISHAV'S SMART LOCAL CHATBOT — NO API NEEDED
+   100% offline, keyword-intent engine
+   ══════════════════════════════════════════════ */
+
+let chatOpen = false, busy = false;
+let lastTopic = null;
+
+/* ── KNOWLEDGE BASE ── */
+const KB = {
+  name: "Rishav Kumar",
+  role: "Machine Learning Engineer",
+  location: "New Delhi, India",
+  email: "kmrshav@gmail.com",
+  linkedin: "linkedin.com/in/kmrshav",
+  github: "github.com/kmrshavv",
+  phone: "+91 6201529834",
+  status: "Graduating July 2025 — actively seeking full-time ML Engineer roles",
+
+  summary: "Rishav is a Machine Learning Engineer graduating in July 2025 with a B.Tech in Automation & Robotics from GGSIPU, New Delhi. He combines a strong robotics and embedded systems background with modern ML and full-stack AI expertise. He's passionate about building AI that works in the real world, not just on paper.",
+
+  skills: {
+    languages: ["Python", "JavaScript", "C++", "SQL"],
+    ml: ["Scikit-learn", "TensorFlow", "PyTorch", "NLP", "TF-IDF", "Hugging Face", "Ollama", "LLMs", "Llama 3.2", "Mistral 7B", "Qwen Coder 14B", "Granite 8B"],
+    data: ["Pandas", "NumPy", "Matplotlib", "Seaborn", "Feature Engineering", "EDA", "Model Evaluation"],
+    backend: ["FastAPI", "REST APIs", "SQLite", "SQLAlchemy", "Google Drive API", "Async Programming", "WebSockets"],
+    frontend: ["React.js", "Tailwind CSS", "Vite", "Streamlit", "Web Speech API"],
+    devops: ["Git", "GitHub", "Vercel", "Cloudflare Tunnel", "Google Colab", "Linux"],
+    hardware: ["ROS", "Flutter", "PCB Design", "3D CAD", "Embedded Systems", "Arduino"]
+  },
+
+  experience: [
+    {
+      title: "Machine Learning Engineer",
+      company: "Mobirizer Services",
+      period: "Jan 2025 – Jul 2025",
+      location: "Delhi, India",
+      type: "Full-time",
+      points: [
+        "Designs and deploys production ML models solving real business challenges",
+        "Owns the complete ML lifecycle: data collection, feature engineering, training, hyperparameter tuning, evaluation, and deployment",
+        "Integrates trained models into production via REST APIs with cross-functional team collaboration",
+        "Monitors post-deployment performance and iterates improvements using live production data"
+      ]
+    },
+    {
+      title: "PCB & CAD Design Intern",
+      company: "CDAC Noida",
+      period: "Jul – Aug 2024",
+      location: "Noida, UP",
+      type: "Internship",
+      points: [
+        "Designed and validated PCB layouts ensuring signal integrity for embedded hardware",
+        "Created precision 3D CAD models using professional engineering design tools"
+      ]
+    },
+    {
+      title: "Machine Learning Training",
+      company: "Internshala",
+      period: "Aug – Sep 2023",
+      location: "Remote",
+      type: "Training",
+      points: [
+        "Completed structured ML curriculum: supervised & unsupervised learning, classification, regression, clustering, and model evaluation"
+      ]
+    },
+    {
+      title: "Summer Trainee",
+      company: "Indian Railways",
+      period: "Jul – Sep 2021",
+      location: "Samastipur, Bihar",
+      type: "Trainee",
+      points: [
+        "Contributed to operational efficiency at one of the world's largest rail networks, gaining large-scale industrial engineering exposure"
+      ]
+    }
+  ],
+
+  projects: {
+    mirabel: {
+      name: "Mirabel AI",
+      type: "Full-stack conversational AI",
+      link: "github.com/kmrshavv",
+      status: "Live on GitHub",
+      description: "Rishav's flagship project — a full-stack AI assistant with persistent long-term memory across sessions, emotional intelligence, and intelligent task-based routing across 5 local LLMs.",
+      models: ["Llama 3.2 (general chat)", "Mistral 7B (reasoning)", "Qwen Coder 14B (coding)", "Granite 8B (analysis)", "DeepSeek (research)"],
+      features: ["Persistent long-term memory (SQLite + Google Drive sync)", "Voice input via Web Speech API", "Real-time web search", "PDF document ingestion & Q&A", "Code generation & execution", "Emotional intelligence layer", "Async FastAPI backend", "Cloudflare Tunnel + Vercel deployment"],
+      stack: ["Python", "FastAPI", "React", "Tailwind CSS", "Vite", "Ollama", "SQLite", "SQLAlchemy", "Google Drive API", "Cloudflare"],
+      scale: "3,000+ lines of production code"
+    },
+    fakeReview: {
+      name: "Fake Review Detector",
+      type: "NLP Binary Classifier",
+      link: "fakereviewdetectorbykmrshavv.streamlit.app",
+      status: "Live on Streamlit Cloud",
+      description: "NLP-powered binary classifier that identifies fake and spam product reviews through deep linguistic pattern analysis.",
+      features: ["TF-IDF vectorization", "Text preprocessing pipeline", "Ensemble classifiers (Random Forest + SVM)", "Real-time inference", "Cross-validation evaluation"],
+      stack: ["Python", "Scikit-learn", "NLP", "TF-IDF", "Streamlit", "Pandas", "NumPy"],
+      accuracy: "Ensemble model outperforms individual classifiers"
+    }
+  },
+
+  education: [
+    {
+      degree: "B.Tech — Automation & Robotics",
+      school: "Guru Gobind Singh Indraprastha University",
+      location: "New Delhi",
+      period: "Oct 2022 – Jul 2025",
+      courses: ["Machine Learning", "Robotics", "Control Systems", "Embedded Systems", "DSA"]
+    },
+    {
+      degree: "Diploma — Mechanical Engineering",
+      school: "Rani Jhansi Laxmi Bai Government Polytechnic",
+      period: "2019 – 2022",
+      courses: ["Engineering Design", "Applied Physics", "Thermodynamics", "CAD"]
+    }
+  ],
+
+  certifications: ["Artificial Intelligence", "Machine Learning", "Python Programming", "DSA in C++", "Cyber Security"],
+
+  strengths: [
+    "Passionate about real-world AI — not just theory or research",
+    "Rare blend of robotics/hardware background with modern ML and full-stack skills",
+    "Self-driven builder — ships ambitious projects independently",
+    "Cross-functional collaborator who bridges ML and engineering teams",
+    "Production-focused mindset — cares about deployment, monitoring, and iteration",
+    "Continuously learning — always exploring the newest models and frameworks"
+  ]
+};
+
+/* ── INTENT MATCHING ENGINE ── */
+const INTENTS = [
+  {
+    id: "greeting",
+    patterns: ["hi", "hello", "hey", "howdy", "sup", "what's up", "good morning", "good evening", "namaste"],
+    responses: [
+      () => `Hey there! 👋 I'm Rishav's AI assistant. I know everything about his skills, projects, and background. What would you like to know?`,
+      () => `Hello! Great to meet you. I can tell you all about **Rishav Kumar** — his ML work, projects, education, or how to get in touch. What are you curious about?`,
+      () => `Hi! I'm here to answer anything about **Rishav's** background and work. Ask me about his projects, skills, experience — I've got you covered!`
+    ]
+  },
+  {
+    id: "who",
+    patterns: ["who is rishav", "who are you", "tell me about rishav", "about him", "introduce", "overview", "summary", "who is he"],
+    responses: [
+      () => `**Rishav Kumar** is a Machine Learning Engineer based in **New Delhi, India**, graduating July 2025 with a B.Tech in Automation & Robotics from GGSIPU. He currently works at **Mobirizer Services** where he owns the full ML lifecycle from data to deployment. His unique edge is combining a deep robotics/hardware background with modern AI and full-stack skills. He's actively looking for full-time ML Engineer roles.`,
+      () => `${KB.summary} He's currently at **Mobirizer Services** as an ML Engineer, and his flagship personal project — **Mirabel AI** — is a 3,000+ line full-stack conversational AI with persistent memory and 5 LLMs. Open to opportunities!`
+    ]
+  },
+  {
+    id: "skills",
+    patterns: ["skill", "tech stack", "technology", "tools", "what can he do", "expertise", "know", "proficient", "languages", "frameworks"],
+    responses: [
+      () => `Rishav's core stack spans the full AI pipeline:\n\n**Languages:** ${KB.skills.languages.join(", ")}\n**ML/AI:** ${KB.skills.ml.slice(0,8).join(", ")}\n**Data:** ${KB.skills.data.join(", ")}\n**Backend:** ${KB.skills.backend.join(", ")}\n**Frontend:** ${KB.skills.frontend.join(", ")}\n**DevOps:** ${KB.skills.devops.join(", ")}\n**Hardware:** ${KB.skills.hardware.join(", ")}`,
+      () => `Rishav is strongest in **Python, ML/AI, and backend engineering**. He works with Scikit-learn, TensorFlow, PyTorch, and runs local LLMs via Ollama. On the backend he uses FastAPI with async support, and on the frontend React + Tailwind. He also has rare hardware skills — PCB design, ROS, and embedded systems from his robotics degree.`
+    ]
+  },
+  {
+    id: "ml_skills",
+    patterns: ["machine learning", "ml stack", "ai stack", "deep learning", "neural", "model", "tensorflow", "pytorch", "scikit", "llm", "ollama", "hugging face", "nlp"],
+    responses: [
+      () => `Rishav's ML toolkit is comprehensive:\n\n**Frameworks:** Scikit-learn, TensorFlow, PyTorch, Hugging Face\n**LLMs:** Ollama runtime with Llama 3.2, Mistral 7B, Qwen Coder 14B, Granite 8B\n**NLP:** TF-IDF, text preprocessing, ensemble classifiers\n**Data:** Pandas, NumPy, Matplotlib, Feature Engineering, EDA\n\nHe's worked on both classical ML (classification, regression, clustering) and modern LLM orchestration with intelligent task routing.`,
+      () => `On the ML side, Rishav works across the spectrum — from traditional **Scikit-learn** models (Random Forest, SVM) to running **5 local LLMs** via Ollama with intelligent task-based auto-routing. He handles the full pipeline: data cleaning, feature engineering, training, hyperparameter tuning, evaluation, and REST API deployment.`
+    ]
+  },
+  {
+    id: "mirabel",
+    patterns: ["mirabel", "flagship", "ai project", "conversational ai", "memory", "llm routing", "voice", "pdf", "personal project"],
+    responses: [
+      () => `**Mirabel AI** is Rishav's most ambitious project — a full-stack conversational AI system with:\n\n• **5 LLMs** auto-routed by task: Llama 3.2 (chat), Mistral 7B (reasoning), Qwen Coder 14B (coding), Granite 8B (analysis), DeepSeek (research)\n• **Long-term memory** — SQLite locally + Google Drive API for cloud sync across sessions\n• **Voice input** via Web Speech API\n• **Real-time web search** integration\n• **PDF document Q&A**\n• **Emotional intelligence** layer in prompts\n• **3,000+ lines** of production code\n• Deployed via Cloudflare Tunnel + Vercel\n\nStack: Python · FastAPI · React · Tailwind · Vite · Ollama · SQLite`,
+      () => `Mirabel AI is what sets Rishav apart. It's not just a chatbot — it has **true long-term memory** (synced to Google Drive so it remembers you across sessions), intelligently **routes your question to the best of 5 local LLMs**, can hear your voice, search the web in real-time, and analyze PDFs. It's 3,000+ lines of production code, fully deployed. Check it out at **github.com/kmrshavv**.`
+    ]
+  },
+  {
+    id: "fake_review",
+    patterns: ["fake review", "review detector", "nlp project", "streamlit", "spam", "classifier", "tfidf", "random forest", "svm"],
+    responses: [
+      () => `The **Fake Review Detector** is Rishav's live NLP project at **fakereviewdetectorbykmrshavv.streamlit.app**. It classifies product reviews as genuine or fake using:\n\n• **TF-IDF vectorization** for feature extraction\n• Text preprocessing pipeline (cleaning, tokenization, normalization)\n• **Ensemble classifiers** — Random Forest + SVM for higher accuracy than either alone\n• Cross-validation, precision, recall & F1 evaluation\n• Real-time inference deployed on Streamlit Cloud\n\nStack: Python · Scikit-learn · NLP · TF-IDF · Streamlit · Pandas`,
+      () => `The **Fake Review Detector** shows Rishav's NLP chops — he built a binary classifier using TF-IDF + an ensemble of Random Forest and SVM models to detect spam reviews. It's live right now at **fakereviewdetectorbykmrshavv.streamlit.app** — you can test it yourself!`
+    ]
+  },
+  {
+    id: "projects",
+    patterns: ["project", "built", "portfolio", "work", "github", "what has he made", "show me", "demo"],
+    responses: [
+      () => `Rishav has **2 flagship projects**:\n\n**1. Mirabel AI** — Full-stack conversational AI with 5 LLMs, long-term memory, voice input, real-time web search & PDF Q&A. 3,000+ lines. → github.com/kmrshavv\n\n**2. Fake Review Detector** — Live NLP binary classifier using TF-IDF + ensemble models to detect spam reviews. → fakereviewdetectorbykmrshavv.streamlit.app\n\nBoth are fully deployed and production-ready.`
+    ]
+  },
+  {
+    id: "experience",
+    patterns: ["experience", "work experience", "job", "company", "mobirizer", "internship", "career", "professional", "where has he worked"],
+    responses: [
+      () => `Rishav's professional journey:\n\n**Machine Learning Engineer @ Mobirizer Services** (Jan–Jul 2025, Delhi)\nFull ML lifecycle ownership — data → deployment → monitoring via REST APIs\n\n**PCB & CAD Design Intern @ CDAC Noida** (Jul–Aug 2024)\nPCB layout design and 3D CAD modeling for embedded hardware\n\n**ML Training @ Internshala** (Aug–Sep 2023)\nSupervised/unsupervised learning, classification, regression, clustering\n\n**Summer Trainee @ Indian Railways** (Jul–Sep 2021)\nOperational efficiency at one of the world's largest rail networks`,
+      () => `His most significant role is **ML Engineer at Mobirizer Services** (Jan–Jul 2025), where he owns the complete ML pipeline — from raw data collection through feature engineering, model training, hyperparameter tuning, and finally REST API deployment with ongoing production monitoring. He's also done hardware work at **CDAC Noida** (PCB & CAD design) and started his engineering exposure at **Indian Railways** in 2021.`
+    ]
+  },
+  {
+    id: "mobirizer",
+    patterns: ["mobirizer", "current job", "current role", "current company", "where does he work"],
+    responses: [
+      () => `Rishav works as a **Machine Learning Engineer at Mobirizer Services** in Delhi (Jan–Jul 2025). His responsibilities include:\n\n• Designing and deploying ML models addressing core business challenges\n• Full ownership of the ML lifecycle: data collection → feature engineering → training → evaluation → deployment\n• Integrating models into production via **REST APIs**\n• Cross-functional collaboration with engineering, data & product teams\n• Post-deployment monitoring and iterative improvement using production data`
+    ]
+  },
+  {
+    id: "education",
+    patterns: ["education", "degree", "study", "university", "college", "ggsipu", "btech", "b.tech", "diploma", "qualification", "academic"],
+    responses: [
+      () => `Rishav's academic background:\n\n**B.Tech — Automation & Robotics**\nGuru Gobind Singh Indraprastha University, New Delhi (Oct 2022 – Jul 2025)\nKey subjects: Machine Learning · Robotics · Control Systems · Embedded Systems · DSA\n\n**Diploma — Mechanical Engineering**\nRani Jhansi Laxmi Bai Government Polytechnic (2019–2022)\nFocus: Engineering design, applied physics, thermodynamics, CAD\n\nHis robotics + mechanical engineering foundation is what gives him a rare hardware-to-AI perspective that most ML engineers lack.`,
+      () => `He's completing a **B.Tech in Automation & Robotics** from GGSIPU New Delhi (graduating July 2025). Before that, he completed a **Diploma in Mechanical Engineering** from Rani Jhansi LB Govt Polytechnic (2019–2022). This combination — hardware → robotics → AI — is what makes his profile stand out.`
+    ]
+  },
+  {
+    id: "certifications",
+    patterns: ["certification", "certificate", "certified", "course", "coursework", "internshala"],
+    responses: [
+      () => `Rishav holds these certifications (all from Internshala):\n\n• **Artificial Intelligence**\n• **Machine Learning**\n• **Python Programming**\n• **DSA in C++**\n• **Cyber Security**\n\nThese supplement his formal B.Tech in Automation & Robotics and his hands-on professional experience.`
+    ]
+  },
+  {
+    id: "contact",
+    patterns: ["contact", "email", "reach", "hire", "linkedin", "phone", "get in touch", "connect", "message", "talk to"],
+    responses: [
+      () => `You can reach **Rishav Kumar** through:\n\n📧 **Email:** kmrshav@gmail.com\n💼 **LinkedIn:** linkedin.com/in/kmrshav\n💻 **GitHub:** github.com/kmrshavv\n📞 **Phone:** +91 6201529834\n\nHe's actively looking for full-time **ML Engineer roles** and responds quickly. Email or LinkedIn is best!`,
+      () => `Best way to reach Rishav is **kmrshav@gmail.com** or his LinkedIn at **linkedin.com/in/kmrshav**. He's open to full-time ML Engineer opportunities and is quick to respond!`
+    ]
+  },
+  {
+    id: "hiring",
+    patterns: ["hire", "open to work", "available", "looking for job", "opportunity", "recruit", "apply", "position", "role", "full time", "fulltime"],
+    responses: [
+      () => `Yes! Rishav is **actively seeking full-time ML Engineer roles** and will be available from **July 2025** upon completing his B.Tech.\n\nHe's open to roles involving:\n• Production ML systems & model deployment\n• LLM/AI application development\n• Full-stack AI engineering\n• NLP and data science pipelines\n\n📧 Reach him at **kmrshav@gmail.com** or on LinkedIn at **linkedin.com/in/kmrshav**`,
+      () => `Absolutely — Rishav is actively looking for **full-time ML Engineer opportunities** from July 2025. He's a strong fit for teams building production AI systems. Drop him a line at **kmrshav@gmail.com**!`
+    ]
+  },
+  {
+    id: "location",
+    patterns: ["location", "where", "based", "city", "india", "delhi", "remote", "relocate"],
+    responses: [
+      () => `Rishav is based in **New Delhi, India**. He's open to both in-office roles in Delhi/NCR and remote opportunities. For relocation, he'd be open to discussing depending on the role.`
+    ]
+  },
+  {
+    id: "python",
+    patterns: ["python", "coding", "programming"],
+    responses: [
+      () => `**Python** is Rishav's primary language — he uses it for everything: ML model development (Scikit-learn, TensorFlow, PyTorch), backend APIs (FastAPI, SQLAlchemy), data analysis (Pandas, NumPy), NLP pipelines, and LLM orchestration with Ollama. He also knows **JavaScript/React** for frontend, **C++** for embedded/DSA, and **SQL** for databases.`
+    ]
+  },
+  {
+    id: "fastapi",
+    patterns: ["fastapi", "api", "backend", "rest", "server", "endpoint"],
+    responses: [
+      () => `Rishav uses **FastAPI** as his primary backend framework — he's built async APIs with WebSocket support, SQLAlchemy database integration, and REST endpoints for serving ML models. In Mirabel AI, the entire backend is FastAPI deployed via Cloudflare Tunnel. At Mobirizer, he integrates trained models into production systems via REST APIs.`
+    ]
+  },
+  {
+    id: "react",
+    patterns: ["react", "frontend", "ui", "interface", "tailwind", "vite", "web"],
+    responses: [
+      () => `Rishav builds frontends with **React + Tailwind CSS + Vite** — his preferred modern stack. Mirabel AI's UI is a full React app he built himself. He's also used **Streamlit** for quick ML demos (like the Fake Review Detector). For this portfolio, he designed the entire UI from scratch.`
+    ]
+  },
+  {
+    id: "robotics",
+    patterns: ["robot", "ros", "embedded", "hardware", "pcb", "cad", "arduino", "mechanical"],
+    responses: [
+      () => `Rishav's degree is actually in **Automation & Robotics** — making him rarer than a typical ML engineer. He has hands-on experience with:\n\n• **ROS** (Robot Operating System)\n• **PCB design** (did an internship at CDAC Noida specifically for this)\n• **3D CAD modeling** (SolidWorks-style tools)\n• **Embedded systems** & Arduino\n• **Control systems** theory\n\nThis hardware foundation gives him a unique perspective when deploying AI in real-world systems.`
+    ]
+  },
+  {
+    id: "memory",
+    patterns: ["memory", "remember", "persistent", "long term", "session", "google drive", "sqlite"],
+    responses: [
+      () => `The memory system in **Mirabel AI** is one of its most impressive features. Rishav built a **two-layer memory architecture**:\n\n• **Local layer:** SQLite stores conversation history, user preferences, and context for fast in-session recall\n• **Cloud layer:** Google Drive API syncs memory to the cloud, so the AI remembers you across different devices and sessions\n\nThis gives it true long-term memory — unlike most chatbots that forget everything when you close the tab.`
+    ]
+  },
+  {
+    id: "ollama",
+    patterns: ["ollama", "local llm", "llama", "mistral", "qwen", "granite", "deepseek", "model routing", "auto routing"],
+    responses: [
+      () => `Rishav runs **5 local LLMs via Ollama** in Mirabel AI, each selected automatically based on task type:\n\n• **Llama 3.2** → General conversation\n• **Mistral 7B** → Complex reasoning\n• **Qwen Coder 14B** → Code generation\n• **Granite 8B** → Data analysis\n• **DeepSeek** → Research tasks\n\nThe router analyzes your message intent and routes it to the optimal model — no manual switching needed. This is fully local, no cloud API costs.`
+    ]
+  },
+  {
+    id: "strengths",
+    patterns: ["strength", "unique", "stand out", "different", "advantage", "best at", "why hire", "value"],
+    responses: [
+      () => `What makes Rishav stand out:\n\n• **Rare profile** — robotics/hardware background + modern ML + full-stack. Most ML engineers can't do all three.\n• **Production-first mindset** — he doesn't just train models, he deploys, monitors, and iterates them.\n• **Self-driven builder** — Mirabel AI (3,000+ lines) was built entirely on his own initiative.\n• **Real experience** — Currently working as an ML Engineer at a real company, not just a student.\n• **Full ownership** — He handles data → model → API → frontend → deployment end to end.\n• **Continuously learning** — Always upskilling in the latest LLMs and frameworks.`
+    ]
+  },
+  {
+    id: "thanks",
+    patterns: ["thank", "thanks", "awesome", "great", "cool", "amazing", "nice", "perfect", "helpful", "good"],
+    responses: [
+      () => `You're welcome! 😊 Feel free to ask anything else about Rishav. If you'd like to get in touch with him directly, his email is **kmrshav@gmail.com**.`,
+      () => `Glad I could help! If you want to connect with Rishav, reach him at **kmrshav@gmail.com** or on LinkedIn at **linkedin.com/in/kmrshav**. 🚀`,
+      () => `Happy to help! Any other questions about Rishav's background or projects?`
+    ]
+  },
+  {
+    id: "unknown",
+    patterns: [],
+    responses: [
+      () => `That's a great question! I'm specifically trained on **Rishav's professional profile** — I can tell you about his skills, projects (Mirabel AI, Fake Review Detector), experience at Mobirizer, education, or how to contact him. What would you like to know?`,
+      () => `I'm Rishav's portfolio assistant, so I'm best at answering questions about his **ML skills, projects, work experience, or education**. Try asking something like "Tell me about Mirabel AI" or "What's his tech stack?"`,
+      () => `Hmm, I'm not sure about that one! I can talk about Rishav's **skills, projects, experience, education, or contact info**. What would you like to know?`
+    ]
+  }
+];
+
+/* ── RESPONSE ENGINE ── */
+function getResponse(input) {
+  const q = input.toLowerCase().trim();
+
+  // Score each intent
+  let bestIntent = null, bestScore = 0;
+
+  for (const intent of INTENTS) {
+    if (intent.id === 'unknown') continue;
+    let score = 0;
+    for (const pattern of intent.patterns) {
+      if (q.includes(pattern)) {
+        // Longer pattern = more specific = higher weight
+        score += pattern.length + 1;
+      }
+    }
+    if (score > bestScore) { bestScore = score; bestIntent = intent; }
+  }
+
+  if (!bestIntent || bestScore === 0) {
+    bestIntent = INTENTS.find(i => i.id === 'unknown');
+  }
+
+  lastTopic = bestIntent.id;
+  const responses = bestIntent.responses;
+  return responses[Math.floor(Math.random() * responses.length)]();
+}
+
+/* ── UI FUNCTIONS ── */
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatWindow').classList.toggle('is-open', chatOpen);
+  document.getElementById('chatTrigger').classList.toggle('is-open', chatOpen);
+  document.getElementById('chatBadge').style.display = chatOpen ? 'none' : 'flex';
+  if (chatOpen) setTimeout(() => document.getElementById('chatInput').focus(), 400);
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function addMsg(text, role) {
+  const body = document.getElementById('chatBody');
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+  const html = text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+  row.innerHTML = `<div class="msg-bubble">${html}</div><div class="msg-meta">${getTime()}</div>`;
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+}
+
+function showTyping() {
+  const body = document.getElementById('chatBody');
+  const row = document.createElement('div');
+  row.className = 'typing-row'; row.id = 'typingRow';
+  row.innerHTML = `<div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+}
+function hideTyping() { const el = document.getElementById('typingRow'); if (el) el.remove(); }
+
+function chip(btn) {
+  document.getElementById('chatInput').value = btn.textContent;
+  document.getElementById('chatChips').style.display = 'none';
+  sendMsg();
+}
+
+function handleEnter(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+
+function sendMsg() {
+  if (busy) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  document.getElementById('chatChips').style.display = 'none';
+  addMsg(text, 'user');
+
+  busy = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+
+  // Simulate natural typing delay (600–1200ms)
+  const delay = 600 + Math.random() * 600;
+  setTimeout(() => {
+    hideTyping();
+    const reply = getResponse(text);
+    addMsg(reply, 'bot');
+    busy = false;
+    document.getElementById('sendBtn').disabled = false;
+  }, delay);
+}
+</script>
+</body>
+</html>
